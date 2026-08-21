@@ -170,3 +170,32 @@ def local_date() -> str:
         return datetime.now(tz).date().isoformat()
     except Exception:
         return datetime.utcnow().date().isoformat()
+
+
+MAX_EVENTS_PER_GROUP = max(20, min(500, int(os.environ.get("MAX_EVENTS_PER_GROUP", "100"))))
+
+
+def record_scan_event(group_id: int, group_title: str, event: dict) -> None:
+    """Persist one scan/threat event for dashboard history views."""
+    key = f"events:{group_id}"
+    payload = kv_json_get(key) or {"items": []}
+    items = payload.get("items", []) if isinstance(payload, dict) else []
+    items.insert(0, {
+        **event,
+        "ts": int(event.get("ts") or time.time()),
+        "group_id": group_id,
+        "group_title": group_title or str(group_id),
+    })
+    kv_json_set(key, {"items": items[:MAX_EVENTS_PER_GROUP]}, ttl=45 * 86400)
+
+
+def fetch_group_events(group_ids: list[int], limit: int = 100) -> list[dict]:
+    """Return recent scan/threat events across the given groups."""
+    events: list[dict] = []
+    for gid in group_ids:
+        payload = kv_json_get(f"events:{gid}") or {}
+        for item in payload.get("items", []):
+            if isinstance(item, dict):
+                events.append(item)
+    events.sort(key=lambda x: int(x.get("ts") or 0), reverse=True)
+    return events[:limit]
