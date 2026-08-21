@@ -1,0 +1,18 @@
+{
+  "name": "songket-backend",
+  "version": "1.0.0",
+  "description": "Songket Telegram Security Bot + Mini App",
+  "scripts": {
+    "dev:api": "python local_api.py",
+    "dev:frontend": "cd frontend && npm run dev",
+    "dev": "concurrently \"npm run dev:api\" \"npm run dev:frontend\"",
+    "build": "cd frontend && npm run build",
+    "setup": "pip install -r requirements.txt && cd frontend && npm install"
+  },
+  "dependencies": {
+    "express": "^4.18.2"
+  },
+  "devDependencies": {
+    "concurrently": "^8.2.0"
+  }
+}
