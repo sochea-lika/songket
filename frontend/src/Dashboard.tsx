@@ -78,14 +78,20 @@ type ApiData = {
   dashboard?: { groups: ApiGroup[]; totals: Totals; days: number };
 };
 
+const API_BASE_URL = (import.meta.env.VITE_API_BASE_URL || "").replace(/\/$/, "");
+
 async function fetchDashboard(): Promise<ApiData> {
   const initData = window.Telegram?.WebApp?.initData || "";
   if (!initData) return { authorized: false };
-  const r = await fetch("/api/webapp", {
+  const url = `${API_BASE_URL}/api/webapp`;
+  const r = await fetch(url, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ initData, days: 7 }),
   });
+  if (!r.ok) {
+    throw new Error(`Backend request failed: ${r.status}`);
+  }
   return r.json();
 }
 
