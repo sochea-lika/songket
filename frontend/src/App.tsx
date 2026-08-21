@@ -271,7 +271,7 @@ export default function App() {
 
           {/* Admin Dashboard link */}
           <a
-            href="/dashboard"
+            href="#/dashboard"
             style={{
               display: "flex", alignItems: "center", gap: 5,
               padding: "4px 12px", borderRadius: 8,
