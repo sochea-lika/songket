@@ -19,5 +19,14 @@ export default defineConfig(() => {
         '@': path.resolve(import.meta.dirname, './src'),
       },
     },
+    server: {
+      proxy: {
+        // Forward /api/* to the local Python backend (python local_api.py).
+        '/api': {
+          target: process.env.API_PROXY_TARGET || 'http://127.0.0.1:8000',
+          changeOrigin: true,
+        },
+      },
+    },
   }
 })
