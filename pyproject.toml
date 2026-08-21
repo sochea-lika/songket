@@ -1,5 +1,4 @@
-[tool.vercel]
-entrypoint = "api.webapp:handler"
+
 
 [project]
 name = "beyda-security-bot"
