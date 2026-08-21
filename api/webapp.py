@@ -2,7 +2,7 @@
 import json, logging
 from http.server import BaseHTTPRequestHandler
 from datetime import timedelta, date
-from api.common import verify_telegram_init_data, whitelist_ids, groups_for_user, kv_json_get, local_date, get_chat
+from api.common import verify_telegram_init_data, whitelist_ids, groups_for_user, kv_json_get, local_date, get_chat, fetch_group_events
 import os
 
 logging.basicConfig(level=logging.INFO)
@@ -35,7 +35,9 @@ def build_dashboard(user_id: int, days: int = 7) -> dict:
             chat = get_chat(gid)
             title = (chat or {}).get("title") or str(gid)
         groups.append({"id":gid,"title":title,"daily":daily})
-    return {"authorized": True, "user_id": user_id, "groups": groups, "totals": totals, "days": days}
+    events = fetch_group_events(group_ids)
+    threats = [e for e in events if e.get("result") in {"threat", "suspicious"}]
+    return {"authorized": True, "user_id": user_id, "groups": groups, "totals": totals, "days": days, "events": events, "threats": threats}
 
 
 class handler(BaseHTTPRequestHandler):
@@ -43,7 +45,11 @@ class handler(BaseHTTPRequestHandler):
         pass
 
     def do_OPTIONS(self):
-        self._respond(204, "")
+        self.send_response(204)
+        self.send_header("Access-Control-Allow-Origin", "*")
+        self.send_header("Access-Control-Allow-Methods", "GET, POST, OPTIONS")
+        self.send_header("Access-Control-Allow-Headers", "Content-Type")
+        self.end_headers()
 
     def do_GET(self):
         self._respond(200, json.dumps({"ok":True,"service":"Telegram Security Mini App"}))
